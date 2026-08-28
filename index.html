@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="km">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>COMPANY PROPERTY PROVIDING FORM</title>
+    <!-- Library html2pdf.js សម្រាប់ Convert HTML Form ទៅជា PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap");
+
+      * {
+        box-sizing: border-box;
+        font-family: "Kantumruy Pro", "Hanuman", "Roboto", sans-serif;
+      }
+
+      body {
+        margin: 0;
+        padding: 10px;
+        background-color: #f0f2f5;
+        color: #000;
+      }
+
+      /* ប្រអប់ Form ធំ សម្រាប់ Responsive */
+      .form-wrapper {
+        width: 100%;
+        max-width: 1000px;
+        margin: 0 auto;
+        background: #ffffff;
+        padding: 20px;
+        border: 2px solid #1a1a1a;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        overflow-x: auto;
+      }
+
+      /* Class បន្ថែមសម្រាប់ Fix ទំហំ A4 Landscape ពេល Rendering PDF */
+      .pdf-render-mode {
+        width: 1000px !important;
+        max-width: none !important;
+        padding: 15px !important;
+        background: #fff !important;
+      }
+
+      /* តារាង ក្បាលទំព័រ (Header) */
+      .header-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 15px;
+      }
+
+      .header-table td {
+        border: 1.5px solid #000;
+        padding: 8px 12px;
+        text-align: center;
+        vertical-align: middle;
+      }
+
+      .company-title-km {
+        font-size: 16px;
+        font-weight: 700;
+        color: #2b1b54;
+        margin-bottom: 4px;
+      }
+
+      .company-title-en {
+        font-size: 15px;
+        font-weight: 700;
+        color: #9e0000;
+      }
+
+      .meta-label {
+        font-size: 13px;
+        color: #222;
+      }
+
+      .meta-val {
+        font-weight: 700;
+        font-size: 13px;
+      }
+
+      /* ចំណងជើងទម្រង់ */
+      .form-title {
+        text-align: center;
+        font-weight: 700;
+        font-size: 16px;
+        letter-spacing: 0.8px;
+        margin: 18px 0 15px 0;
+        text-transform: uppercase;
+      }
+
+      /* តារាង បញ្ចូលទិន្នន័យ (Main Table) */
+      .main-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 12px;
+        table-layout: fixed;
+      }
+
+      .main-table th,
+      .main-table td {
+        border: 1.5px solid #000;
+        padding: 6px 4px;
+        vertical-align: top;
+        text-align: center;
+        word-wrap: break-word;
+      }
+
+      .main-table th {
+        background-color: #f9f9f9;
+        font-weight: normal;
+        padding: 8px 4px;
+      }
+
+      .th-km {
+        font-size: 13px;
+        font-weight: 700;
+        display: block;
+        margin-bottom: 2px;
+      }
+
+      .th-en {
+        font-size: 12px;
+        color: #333;
+        display: block;
+      }
+
+      /* Input fields */
+      .form-control {
+        width: 100%;
+        padding: 6px 4px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 13px;
+        outline: none;
+        text-align: center;
+        background-color: #fff;
+      }
+
+      .form-control:focus {
+        border-color: #0056b3;
+        box-shadow: 0 0 4px rgba(0, 86, 179, 0.3);
+      }
+
+      /* Style សម្រាប់ Date Wrapper + Icon Calendar */
+      .date-input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+        width: 100%;
+      }
+
+      .date-input-wrapper input[type="text"] {
+        padding-right: 24px;
+        cursor: pointer;
+      }
+
+      .calendar-icon {
+        position: absolute;
+        right: 4px;
+        cursor: pointer;
+        font-size: 13px;
+        user-select: none;
+      }
+
+      .hidden-date-picker {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+        pointer-events: none;
+      }
+      /* Checkbox Section */
+      .properties-cell {
+        text-align: left !important;
+        padding-left: 8px !important;
+      }
+
+      .checkbox-group {
+        display: flex;
+        align-items: center;
+        margin-bottom: 6px;
+        font-size: 12.5px;
+        cursor: pointer;
+      }
+
+      .checkbox-group input[type="checkbox"] {
+        width: 15px;
+        height: 15px;
+        margin-right: 8px;
+        cursor: pointer;
+        accent-color: #0056b3;
+      }
+
+      .other-input {
+        margin-top: 6px;
+        width: 95%;
+        padding: 5px 8px;
+        font-size: 11.5px;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+        text-align: left !important;
+      }
+
+      /* Note Footer */
+      .note-section {
+        font-size: 12px;
+        margin-top: 12px;
+        line-height: 1.6;
+      }
+
+      .note-en {
+        font-style: italic;
+        color: #222;
+      }
+
+      .note-km {
+        font-weight: 700;
+        color: #000;
+      }
+
+      /* Action Buttons & Status */
+      .actions-container {
+        margin-top: 25px;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+      }
+
+      .btn-submit {
+        background-color: #0056b3;
+        color: #ffffff;
+        border: none;
+        padding: 10px 28px;
+        font-size: 14px;
+        font-weight: 700;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background-color 0.2s, transform 0.1s;
+      }
+
+      .btn-submit:hover {
+        background-color: #003d80;
+      }
+
+      .btn-submit:disabled {
+        background-color: #6c757d;
+        cursor: not-allowed;
+      }
+
+      .status-message {
+        margin-top: 15px;
+        padding: 12px;
+        border-radius: 4px;
+        display: none;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .status-success {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+      }
+
+      .status-loading {
+        background-color: #e2e3e5;
+        color: #383d41;
+        border: 1px solid #d6d8db;
+      }
+
+      .status-error {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+      }
+
+      @media print {
+        body {
+          background: white;
+          padding: 0;
+        }
+        .form-wrapper {
+          box-shadow: none;
+          border: 2px solid #000;
+          width: 100%;
+        }
+        .actions-container,
+        .status-message,
+        .calendar-icon {
+          display: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="form-wrapper" id="pdfContent">
+      <form id="propertyForm">
+        <!-- Header Table -->
+        <table class="header-table">
+          <tr>
+            <td rowspan="2" style="width: 55%">
+              <div class="company-title-km">
+                ក្រុមហ៊ុន ជី. អេស. អេឡិចត្រូត្រេក (ខេមបូឌា) អ៊ិន.
+              </div>
+              <div class="company-title-en">G.S. ELECTECH (CAMBODIA) INC.</div>
+            </td>
+            <td class="meta-label" style="width: 20%">Document No</td>
+            <td class="meta-val" style="width: 25%">FM-HR-020</td>
+          </tr>
+          <tr>
+            <td class="meta-label">Revision No &nbsp; <b>00</b></td>
+            <td class="meta-label">
+              Effective Date &nbsp; <span class="meta-val">17-Jul-26</span>
+            </td>
+          </tr>
+        </table>
+
+        <!-- Title -->
+        <div class="form-title">COMPANY PROPERTY PROVIDING FORM</div>
+
+        <!-- Content Table -->
+        <table class="main-table">
+          <thead>
+            <tr>
+              <th style="width: 18%">
+                <span class="th-km">ថ្ងៃ ខែ ឆ្នាំ</span>
+                <span class="th-en">Date</span>
+              </th>
+              <th style="width: 10%">
+                <span class="th-km">អត្តលេខ</span>
+                <span class="th-en">ID</span>
+              </th>
+              <th style="width: 14%">
+                <span class="th-km">ឈ្មោះ</span>
+                <span class="th-en">Name</span>
+              </th>
+              <th style="width: 13%">
+                <span class="th-km">មុខតំណែង</span>
+                <span class="th-en">Position</span>
+              </th>
+              <th style="width: 21%">
+                <span class="th-km">ប្រគល់ទ្រព្យសម្បត្តិ</span>
+                <span class="th-en">Properties</span>
+              </th>
+              <th style="width: 12%">
+                <span class="th-km">អ្នកប្រគល់</span>
+                <span class="th-en">Returner</span>
+              </th>
+              <th style="width: 12%">
+                <span class="th-km">អ្នកទទួល</span>
+                <span class="th-en">Receiver</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="height: 195px">
+              <td>
+                <div class="date-input-wrapper">
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="dateDisplay"
+                    name="date"
+                    required
+                    readonly
+                  />
+                  <span class="calendar-icon" id="calendarIcon">📅</span>
+                  <input
+                    type="datetime-local"
+                    id="hiddenPicker"
+                    class="hidden-date-picker"
+                  />
+                </div>
+              </td>
+              <td>
+                <input
+                  type="text"
+                  class="form-control"
+                  name="id"
+                  value=""
+                  required
+                />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  class="form-control"
+                  name="name"
+                  value=""
+                  required
+                />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  class="form-control"
+                  name="position"
+                  value=""
+                  required
+                />
+              </td>
+              <td class="properties-cell">
+                <label class="checkbox-group">
+                  <input type="checkbox" name="properties" value="Computer" />
+                  Computer
+                </label>
+                <label class="checkbox-group">
+                  <input
+                    type="checkbox"
+                    name="properties"
+                    value="Digital Camera"
+                  />
+                  Digital Camera
+                </label>
+                <label class="checkbox-group">
+                  <input
+                    type="checkbox"
+                    name="properties"
+                    value="Phone Device"
+                  />
+                  Phone Device
+                </label>
+                <label class="checkbox-group">
+                  <input type="checkbox" name="properties" value="Mouse" />
+                  Mouse
+                </label>
+                <label class="checkbox-group">
+                  <input type="checkbox" name="properties" value="Other" />
+                  ផ្សេងៗ (Other)
+                </label>
+                <input
+                  type="text"
+                  class="other-input"
+                  name="other_details"
+                  placeholder="Specify Other Pro"
+                />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  class="form-control"
+                  name="returner"
+                  value=""
+                  required
+                />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  class="form-control"
+                  name="receiver"
+                  value=""
+                  required
+                />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Footer Note -->
+        <div class="note-section">
+          <div class="note-en">
+            Note: Company property must be well maintained.
+          </div>
+          <div class="note-km">
+            សម្គាល់: ប្រគល់ទ្រព្យសម្បត្តិគ្រប់យ៉ាងជូនក្រុមហ៊ុនវិញ។
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="actions-container">
+          <button type="submit" class="btn-submit" id="submitBtn">
+            Submit Form
+          </button>
+        </div>
+      </form>
+
+      <!-- Status Box -->
+      <div id="statusBox" class="status-message"></div>
+    </div>
+
+    <script>
+      const dateDisplay = document.getElementById("dateDisplay");
+      const calendarIcon = document.getElementById("calendarIcon");
+      const hiddenPicker = document.getElementById("hiddenPicker");
+
+      function formatDateWithAMPM(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+
+        let hours = date.getHours();
+        const minutes = String(date.getMinutes()).padStart(2, "0");
+        const ampm = hours >= 12 ? "PM" : "AM";
+
+        hours = hours % 12;
+        hours = hours ? hours : 12;
+        const strHours = String(hours).padStart(2, "0");
+
+        return ${year}-${month}-${day} ${strHours}:${minutes} ${ampm};
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        const now = new Date();
+        dateDisplay.value = formatDateWithAMPM(now);
+
+        const localISO = new Date(
+          now.getTime() - now.getTimezoneOffset() * 60000
+        )
+          .toISOString()
+          .slice(0, 16);
+        hiddenPicker.value = localISO;
+      });
+
+      function openPicker() {
+        if (typeof hiddenPicker.showPicker === "function") {
+          hiddenPicker.showPicker();
+        } else {
+          hiddenPicker.focus();
+        }
+      }
+
+      dateDisplay.addEventListener("click", openPicker);
+      calendarIcon.addEventListener("click", openPicker);
+
+      hiddenPicker.addEventListener("change", (e) => {
+        if (!e.target.value) return;
+        const selectedDate = new Date(e.target.value);
+        dateDisplay.value = formatDateWithAMPM(selectedDate);
+      });
+
+      const POWER_AUTOMATE_URL =
+        "https://defaulta4bb00e6e1344c46adcb41c9702e33.1a.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/11/workflows/28c1c8e49c314548a62c0692fa4043c0/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=UP1oKlmTbxqo29KXx6imrlbKtu9qnCY1-IfhXjDuVNc";
+
+      document
+        .getElementById("propertyForm")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const submitBtn = document.getElementById("submitBtn");
+          const statusBox = document.getElementById("statusBox");
+          const actions = document.querySelector(".actions-container");
+          const element = document.getElementById("pdfContent");
+
+          submitBtn.disabled = true;
+          statusBox.style.display = "block";
+          statusBox.className = "status-message status-loading";
+          statusBox.innerText =
+            "⏳ កំពុងបង្កើត File PDF និងផ្ញើទៅកាន់ Microsoft Teams...";
+          actions.style.display = "none";
+
+          try {
+            // បន្ថែម Class សម្រាប់ Fix ទំហំ Landscape A4 កំឡុងពេល Render PDF លើ Mobile
+            element.classList.add("pdf-render-mode");
+            const opt = {
+              margin: [5, 5, 5, 5],
+              filename: "Company_Property_Form.pdf",
+              image: { type: "jpeg", quality: 0.98 },
+              html2canvas: {
+                scale: 2,
+                useCORS: true,
+                windowWidth: 1050, // កំណត់ Scale window width ឱ្យនៅថេរ
+              },
+              jsPDF: { unit: "mm", format: "a4", orientation: "landscape" },
+            };
+
+            const pdfBase64DataURI = await html2pdf()
+              .set(opt)
+              .from(element)
+              .outputPdf("datauristring");
+
+            // ដក Class Fix ទំហំចេញវិញបន្ទាប់ពីបាន PDF
+            element.classList.remove("pdf-render-mode");
+
+            const base64Content = pdfBase64DataURI.split(",")[1];
+
+            const formData = new FormData(this);
+            const selectedProperties = [];
+            document
+              .querySelectorAll('input[name="properties"]:checked')
+              .forEach((cb) => {
+                selectedProperties.push(cb.value);
+              });
+
+            const empId = formData.get("id");
+            const empName = formData.get("name");
+            const dateStr = new Date().toISOString().slice(0, 10);
+
+            const payload = {
+              date: formData.get("date"),
+              employee_id: empId,
+              name: empName,
+              position: formData.get("position"),
+              properties: selectedProperties.join(", "),
+              other_details: formData.get("other_details") || "",
+              returner: formData.get("returner"),
+              receiver: formData.get("receiver"),
+              pdf_filename: `Company_Property_${empId}_${empName}_${dateStr}.pdf`,
+              pdf_filecontent: base64Content,
+            };
+
+            const response = await fetch(POWER_AUTOMATE_URL, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(payload),
+            });
+
+            if (response.ok) {
+              statusBox.className = "status-message status-success";
+              statusBox.innerHTML =
+                "✅ <b>Submit ជោគជ័យ!</b> ទិន្នន័យ និង File PDF ត្រូវបានផ្ញើចូល Microsoft Teams រួចរាល់";
+            } else {
+              const errorText = await response.text();
+              console.log("Power Automate Error Detail:", errorText);
+              throw new Error(
+                `Server status: ${response.status} - ${errorText}`
+              );
+            }
+          } catch (error) {
+            element.classList.remove("pdf-render-mode");
+            statusBox.className = "status-message status-error";
+            statusBox.innerText =
+              "❌ មានបញ្ហាក្នុងការ Submit: " + error.message;
+          } finally {
+            actions.style.display = "flex";
+            submitBtn.disabled = false;
+          }
+        });
+    </script>
+  </body>
+</html>
